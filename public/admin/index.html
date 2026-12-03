@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel · DuoPlay</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://azslloqiccmupzqztibw.supabase.co; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%232FD07A' font-family='Arial' font-weight='700'%3ED%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--side:#0b1220;--side2:#111a2e;--acc:#2563eb;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--green:#2FD07A;--r:12px}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}h1{font-size:20px}h2{font-size:16px}h3{font-size:14px}
+.mut{color:var(--mute)}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+/* ===== login ===== */
+#login{min-height:100%;display:grid;place-items:center;padding:24px;background:radial-gradient(1200px 600px at 20% -10%,#14305a 0,transparent 60%),radial-gradient(900px 500px at 110% 110%,#0f4c3a 0,transparent 55%),#070d18;overflow:hidden;position:relative}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;animation:float 12s ease-in-out infinite}
+.orb.a{width:340px;height:340px;background:#2563eb;left:-80px;top:10%}.orb.b{width:300px;height:300px;background:#2FD07A;right:-60px;bottom:5%;animation-delay:-5s}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-24px)}}
+.lcard{position:relative;width:100%;max-width:420px;background:rgba(255,255,255,.96);border-radius:16px;padding:32px;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}.logo{width:38px;height:38px;border-radius:10px;background:#0b1220;color:var(--green);display:grid;place-items:center;font-weight:800;font-size:20px}
+.brand b{font-size:16px}.brand span{display:block;font-size:12px;color:var(--mute)}
+.fld{display:grid;gap:5px;margin-bottom:12px}.fld label{font-size:12px;font-weight:600;color:#334155}
+.fld input,.fld select{width:100%;height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;background:#fff;outline:none;transition:border .15s,box-shadow .15s}
+.fld input:focus,.fld select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.btn{height:42px;border:0;border-radius:9px;padding:0 16px;font-weight:600;cursor:pointer;background:var(--acc);color:#fff;transition:filter .15s,transform .05s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(1px)}.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn.full{width:100%}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.red{background:var(--bad)}.btn.sm{height:32px;padding:0 12px;font-size:13px}.btn.green{background:var(--ok)}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin:6px 0}.hint{font-size:12px;color:var(--mute);margin-top:12px}
+:focus-visible{outline:3px solid rgba(37,99,235,.5);outline-offset:2px}
+/* ===== app ===== */
+#app{display:grid;grid-template-columns:240px 1fr;min-height:100%}
+aside{background:linear-gradient(180deg,var(--side),var(--side2));color:#cbd5e1;padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+aside .brand{padding:4px 8px 16px;color:#fff;margin:0}aside .brand span{color:#94a3b8}
+.nav{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:9px;border:0;background:none;color:#cbd5e1;text-align:left;cursor:pointer;width:100%}
+.nav:hover{background:rgba(255,255,255,.06)}.nav[aria-current="page"]{background:rgba(37,99,235,.22);color:#fff;box-shadow:inset 3px 0 0 var(--acc)}
+.nav svg{width:18px;height:18px;flex:none}.spacer{flex:1}
+.who{padding:10px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:#94a3b8;overflow-wrap:anywhere}
+main{padding:24px 28px;max-width:1280px;width:100%}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.card .k{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}.card .v{font-size:26px;font-weight:700;margin-top:4px}.card .s{font-size:12px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+table{width:100%;border-collapse:collapse;min-width:640px}th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em;background:#f8fafc}tr:last-child td{border-bottom:0}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.b-ok{background:#dcfce7;color:#166534}.b-wait{background:#fef3c7;color:#92400e}.b-bad{background:#fee2e2;color:#991b1b}.b-gray{background:#e2e8f0;color:#334155}
+.bar{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:8px}.bar i{flex:1;background:linear-gradient(180deg,#60a5fa,#2563eb);border-radius:5px 5px 0 0;min-height:3px;position:relative}.bar i.g{background:linear-gradient(180deg,#4ade80,#16a34a)}
+.bar i:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;font-size:11px;padding:2px 6px;border-radius:5px;white-space:nowrap}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:6px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.tools input{height:38px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;min-width:240px}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:16px;z-index:50}
+.mbox{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:460px;box-shadow:0 30px 70px rgba(0,0,0,.35);animation:rise .25s both;max-height:92vh;overflow:auto}
+.mbox h2{margin-bottom:12px}.row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tok{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:6px;background:#f8fafc}
+.tok code{font-size:13px;overflow-wrap:anywhere}.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:9px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+#toast{position:fixed;bottom:18px;right:18px;background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.sect{margin-bottom:26px}.sect>h2{margin-bottom:10px}.kv{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:13px}
+.menu-btn{display:none}
+@media (max-width:900px){#app{grid-template-columns:1fr}aside{position:fixed;left:-260px;top:0;width:240px;z-index:40;transition:left .2s}aside.open{left:0}.menu-btn{display:inline-flex}main{padding:16px}.grid2{grid-template-columns:1fr}}
+.dpMark{width:48px;height:48px;background:#0a1a17;border-radius:12px;flex:none}
+.dpMark path{fill:#2fd07a;animation:markIn .52s cubic-bezier(.2,.8,.2,1) both}
+.dpMark path+path{fill:#4db0ff;animation-delay:.12s}
+@keyframes markIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!-- LOGIN -->
+<section id="login">
+  <div class="orb a"></div><div class="orb b"></div>
+  <form class="lcard" id="fLogin" autocomplete="off" novalidate>
+    <div class="brand"><svg class="dpMark" aria-hidden="true" viewBox="0 0 96 96"><path d="M24 24 56 48 24 72Z"/><path d="M53 24 77 48 53 72V58l10-10-10-10Z"/></svg><div><b>DuoPlay</b><span>Painel administrativo</span></div></div>
+    <div class="fld"><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required></div>
+    <div class="fld"><label for="lPass">Senha</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+    <div class="fld"><label for="lKey">Chave de acesso</label><input id="lKey" type="password" autocomplete="off" spellcheck="false" required></div>
+    <div class="fld"><label for="lCode">Código do autenticador (6 dígitos)</label><input id="lCode" inputmode="numeric" maxlength="7" autocomplete="one-time-code" required></div>
+    <div class="err" id="lErr" role="alert"></div>
+    <button class="btn full" id="lBtn" type="submit">Entrar</button>
+    <p class="hint">Acesso restrito. Todas as ações ficam registradas.</p>
+  </form>
+</section>
+
+<!-- TROCA OBRIGATÓRIA DE SENHA -->
+<section id="force" hidden>
+  <div style="min-height:100vh;display:grid;place-items:center;padding:24px">
+    <form class="lcard" id="fForce" novalidate style="animation:none">
+      <h1 style="margin-bottom:6px">Defina uma nova senha</h1>
+      <p class="mut" style="margin:0 0 16px">Por segurança, troque a senha temporária antes de continuar.</p>
+      <div class="fld"><label for="fCur">Senha atual (temporária)</label><input id="fCur" type="password" autocomplete="current-password"></div>
+      <div class="fld"><label for="fNew">Nova senha</label><input id="fNew" type="password" autocomplete="new-password"></div>
+      <div class="fld"><label for="fNew2">Repita a nova senha</label><input id="fNew2" type="password" autocomplete="new-password"></div>
+      <p class="hint" style="margin-top:0">Mínimo de 12 caracteres, com letra maiúscula, minúscula e número.</p>
+      <div class="err" id="fErr" role="alert"></div>
+      <button class="btn full" type="submit">Salvar e entrar</button>
+    </form>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="app" hidden>
+  <aside id="side">
+    <div class="brand"><svg class="dpMark" aria-hidden="true" viewBox="0 0 96 96"><path d="M24 24 56 48 24 72Z"/><path d="M53 24 77 48 53 72V58l10-10-10-10Z"/></svg><div><b>DuoPlay</b><span>Painel</span></div></div>
+    <div id="nav"></div>
+    <div class="spacer"></div>
+    <div class="who"><div id="whoEmail"></div><div id="whoRole" class="mono"></div><button class="btn ghost sm" id="bOut" style="margin-top:8px;width:100%">Sair</button></div>
+  </aside>
+  <main>
+    <div class="top"><div style="display:flex;gap:10px;align-items:center"><button class="btn ghost sm menu-btn" id="bMenu" aria-label="Abrir menu">Menu</button><h1 id="title"></h1></div><div id="topTools"></div></div>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="admin.js"></script>
+</body>
+</html>

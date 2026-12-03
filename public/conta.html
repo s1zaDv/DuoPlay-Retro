@@ -192,6 +192,7 @@ textarea{min-height:100px;resize:vertical}.chk{display:flex!important;grid-templ
       <h2>Vincular o app</h2>
       <p>No aplicativo, escolha entrar com a conta DuoPlay. Ele mostra um código no formato <code>ABCD-1234</code>. Digite aqui para vincular.</p>
       <form class="f" id="fLink" novalidate style="margin-top:12px"><label>Código do app<input type="text" name="user_code" maxlength="9" autocomplete="off" placeholder="ABCD-1234"></label><div><button class="btn v" type="submit">Vincular</button></div></form>
+      <a class="btn v" id="returnToApp" href="duoplayretro://vinculado" hidden>Voltar ao DuoPlay</a>
       <p class="msg" id="lMsg" role="status" aria-live="polite"></p>
     </div>
   </section>
@@ -273,6 +274,21 @@ textarea{min-height:100px;resize:vertical}.chk{display:flex!important;grid-templ
 
   /* ---- área logada ---- */
   var me = null, actTimer = null;
+  var linkCode = (new URLSearchParams(location.search).get("code") || "").toUpperCase();
+  if (!/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(linkCode)) linkCode = "";
+  var linking = false;
+  async function approveLink(code) {
+    if (linking) return;
+    linking = true;
+    try {
+      var d = await api("/me/device/approve", "POST", { user_code: code });
+      var linked = d.result === "ok";
+      say($("#lMsg"), linked ? "Aparelho vinculado à sua conta." : "Código inválido ou expirado.", !linked);
+      $("#returnToApp").hidden = !linked;
+      linkCode = "";
+      history.replaceState(null, "", location.pathname + "#vincular");
+    } finally { linking = false; }
+  }
   function tab(t) {
     $$("#tTabs .btn").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.t === t ? "true" : "false"); });
     $$("[data-pane]").forEach(function (p) { p.hidden = p.dataset.pane !== t; });
@@ -301,7 +317,11 @@ textarea{min-height:100px;resize:vertical}.chk{display:flex!important;grid-templ
   async function boot() {
     try {
       paint(await api("/me")); $("#vAuth").hidden = true; $("#vApp").hidden = false;
-      var t = location.hash.slice(1); tab(["perfil", "amigos", "atividade", "beta", "seguranca", "vincular"].indexOf(t) > -1 ? t : "perfil");
+      var t = linkCode ? "vincular" : location.hash.slice(1); tab(["perfil", "amigos", "atividade", "beta", "seguranca", "vincular"].indexOf(t) > -1 ? t : "perfil");
+      if (linkCode) {
+        $("#fLink").elements.user_code.value = linkCode;
+        say($("#lMsg"), "Confira se o código é o mesmo que aparece no seu aparelho e toque em Vincular.");
+      }
     } catch (e) {
       var fr = new URLSearchParams(location.hash.slice(1));
       showAuth(location.hash === "#signup" || location.hash === "#cadastro" ? "signup" : "login");
@@ -418,8 +438,7 @@ textarea{min-height:100px;resize:vertical}.chk{display:flex!important;grid-templ
 
   /* ---- vincular app ---- */
   submit0($("#fLink"), $("#lMsg"), async function (f) {
-    var d = await api("/me/device/approve", "POST", { user_code: String(f.get("user_code")).trim().toUpperCase() });
-    say($("#lMsg"), d.result === "ok" ? "App vinculado! Volte ao aplicativo." : "Código inválido ou expirado.", d.result !== "ok");
+    await approveLink(String(f.get("user_code")).trim().toUpperCase());
   });
 
   /* ---- início: trata links de e-mail (confirmação e recuperação) ---- */

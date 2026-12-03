@@ -284,7 +284,9 @@ async function webRoutes(ev, m, path, b, ip) {
     const code = clean(b.user_code, 9).toUpperCase();
     if (!V.ucode(code)) return fail(400, "invalid_input");
     if (await limited("dev:approve:" + s.id, 10, 900)) return fail(429, "rate_limited");
-    return ok({ result: (await rpc("device_approve", { p_uid: s.id, p_user_code: code })).data });
+    const approval = await rpc("device_approve", { p_uid: s.id, p_user_code: code });
+    if (!approval.ok) return fail(502, "db_error");
+    return ok({ result: approval.data });
   }
   return fail(404, "not_found");
 }
@@ -296,26 +298,46 @@ async function appRoutes(ev, m, path, b, ip) {
     const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let c = "";
     for (let i = 0; i < 8; i++) c += A[crypto.randomInt(A.length)];
     const code = c.slice(0, 4) + "-" + c.slice(4), device = rand(32);
-    const r = await db("/device_codes", { method: "POST", body: { device_hash: sha(device), user_code: code, expires_at: new Date(Date.now() + 600000).toISOString() } });
+    const r = await db("/device_codes", { method: "POST", body: { device_hash: sha(device), user_code: code, expires_at: new Date(Date.now() + 1800000).toISOString() } });
     if (!r.ok) return fail(502, "db_error");
-    return res(200, { device_code: device, user_code: code, verification_url: SITE + "/conta.html#vincular", expires_in: 600, interval: 5 });
+    return res(200, { device_code: device, user_code: code, verification_url: SITE + "/conta.html?code=" + code, expires_in: 1800, interval: 5 });
   }
   if (m === "POST" && path === "/app/device/poll") {
     if (typeof b.device_code !== "string" || b.device_code.length < 20 || b.device_code.length > 100) return fail(400, "invalid_input");
     if (await limited("dev:poll:" + ip, 200, 600)) return fail(429, "rate_limited");
     const tok = "dpapp_" + rand(32);
     const r = await rpc("device_poll", { p_device_hash: sha(b.device_code), p_token_hash: sha(tok) });
-    const st = r.data && r.data.status;
+    if (!r.ok || !["ok", "pending", "expired"].includes(r.data?.status)) return fail(502, "db_error");
+    const st = r.data.status;
     return st === "ok" ? res(200, { status: "ok", app_token: tok }) : res(200, { status: st === "pending" ? "pending" : "expired" });
   }
 
   const t = /^Bearer (dpapp_[A-Za-z0-9_-]{20,60})$/.exec(ev.headers.authorization || "");
   if (!t) return fail(401, "unauthorized");
-  const uid = (await rpc("app_token_user", { p_hash: sha(t[1]) })).data;
+  const identity = await rpc("app_token_user", { p_hash: sha(t[1]) });
+  if (!identity.ok) return fail(502, "db_error");
+  const uid = identity.data;
   if (!V.uuid(uid)) return fail(401, "unauthorized");
   if (await limited("app:" + uid, 600, 600)) return fail(429, "rate_limited");
   const route = m + " " + path;
 
+  if (route === "GET /app/license" || route === "POST /app/license/redeem") {
+    const redeem = m === "POST";
+    let digest = null;
+    if (redeem) {
+      if (await limited("license:redeem:" + uid, 10, 900)) return fail(429, "rate_limited");
+      const value = b.token ?? b.code;
+      if (typeof value !== "string" || value.length > 64) return res(200, { ok: false });
+      const code = value.trim().toUpperCase();
+      const compact = code.replace(/-/g, "");
+      if (!/^DPLY[A-HJ-NP-Z2-9]{20}(?:[A-HJ-NP-Z2-9]{8})?$/.test(compact) && !/^[A-F0-9]{32}$/.test(code))
+        return res(200, { ok: false });
+      digest = sha(compact);
+    }
+    const result = await rpc("dp_app_license", { p_token_hash: sha(t[1]), p_digest: digest, p_ip: ip });
+    if (!result.ok || typeof result.data !== "boolean") return fail(502, "db_error");
+    return res(200, redeem ? { ok: result.data } : { active: result.data });
+  }
   if (route === "GET /app/me") {
     const p = await db(`/profiles?id=eq.${uid}&select=username,tag,display_name,avatar_path`);
     const r = p.ok && p.data && p.data[0]; if (!r) return fail(404, "no_profile");
